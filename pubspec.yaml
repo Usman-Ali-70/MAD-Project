@@ -1,0 +1,55 @@
+name: nutrichef
+description: "NutriChef — Search global recipes and fetch caloric/nutritional data from Spoonacular REST API."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # ── State Management (Provider) ────────────────────────────────────────────
+  provider: ^6.1.2
+
+  # ── Networking ─────────────────────────────────────────────────────────────
+  http: ^1.2.2
+
+  # ── Local Storage ──────────────────────────────────────────────────────────
+  shared_preferences: ^2.3.2
+
+  # ── UI / UX ────────────────────────────────────────────────────────────────
+  google_fonts: ^6.2.1
+  cached_network_image: ^3.4.1
+  shimmer: ^3.0.0
+
+  # ── Utilities ──────────────────────────────────────────────────────────────
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/images/logo.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/images/logo.png"
+    background_color: "#0D1B2A"
+    theme_color: "#0D1B2A"
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/animations/
