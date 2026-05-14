@@ -212,7 +212,8 @@ class _SearchScreenState extends State<SearchScreen>
 
                 if (provider.error != null) {
                   return ErrorStateWidget(
-                    message: 'Search failed. Please check your connection and try again.',
+                    message: 'Search failed. Please try again.',
+                    isNoInternet: provider.searchNoInternet,
                     onRetry: _search,
                   );
                 }
@@ -254,12 +255,16 @@ class _SearchScreenState extends State<SearchScreen>
                     ),
                     const SizedBox(height: 12),
                     Expanded(
-                      child: GridView.builder(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final crossAxisCount = constraints.maxWidth >= 600 ? 3 : 2;
+                          final childAspectRatio = constraints.maxWidth >= 600 ? 0.78 : 0.72;
+                          return GridView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          childAspectRatio: 0.72,
+                            SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: crossAxisCount,
+                          childAspectRatio: childAspectRatio,
                           crossAxisSpacing: 14,
                           mainAxisSpacing: 14,
                         ),
@@ -279,6 +284,8 @@ class _SearchScreenState extends State<SearchScreen>
                                   page: RecipeDetailScreen(
                                       recipeId: recipe.id)),
                             ),
+                          );
+                        },
                           );
                         },
                       ),

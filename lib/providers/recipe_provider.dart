@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/recipe.dart';
 import '../services/api_service.dart';
+export '../services/api_service.dart' show NoInternetException;
 
 class RecipeProvider extends ChangeNotifier {
   final ApiService _api = ApiService();
@@ -16,6 +17,10 @@ class RecipeProvider extends ChangeNotifier {
   String? _homeError;
   String? _searchError;
   String? _detailError;
+
+  bool _homeNoInternet = false;
+  bool _searchNoInternet = false;
+  bool _detailNoInternet = false;
 
   String _selectedCuisine = '';
   String _lastQuery = '';
@@ -34,6 +39,10 @@ class RecipeProvider extends ChangeNotifier {
   String? get homeError => _homeError;
   String? get detailError => _detailError;
 
+  bool get homeNoInternet => _homeNoInternet;
+  bool get searchNoInternet => _searchNoInternet;
+  bool get detailNoInternet => _detailNoInternet;
+
   String get selectedCuisine => _selectedCuisine;
   String get lastQuery => _lastQuery;
 
@@ -42,13 +51,20 @@ class RecipeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> loadRandomRecipes() async {
+  Future<void> loadRandomRecipes({String? tag}) async {
     _isHomeLoading = true;
     _homeError = null;
+    _homeNoInternet = false;
     notifyListeners();
 
     try {
-      _randomRecipes = await _api.getRandomRecipes(number: 10);
+      _randomRecipes = await _api.getRandomRecipes(
+        number: 10,
+        tags: (tag != null && tag.isNotEmpty) ? tag : null,
+      );
+    } on NoInternetException {
+      _homeNoInternet = true;
+      _homeError = 'No internet connection';
     } catch (e) {
       _homeError = e.toString();
     }
@@ -64,6 +80,7 @@ class RecipeProvider extends ChangeNotifier {
     _lastQuery = q;
     _isSearchLoading = true;
     _searchError = null;
+    _searchNoInternet = false;
     notifyListeners();
 
     try {
@@ -71,6 +88,10 @@ class RecipeProvider extends ChangeNotifier {
         query: q,
         cuisine: _selectedCuisine.isNotEmpty ? _selectedCuisine : null,
       );
+    } on NoInternetException {
+      _searchNoInternet = true;
+      _searchError = 'No internet connection';
+      _searchResults = [];
     } catch (e) {
       _searchError = e.toString();
       _searchResults = [];
@@ -83,11 +104,15 @@ class RecipeProvider extends ChangeNotifier {
   Future<void> loadRecipeDetail(int id) async {
     _isDetailLoading = true;
     _detailError = null;
+    _detailNoInternet = false;
     _selectedRecipe = null;
     notifyListeners();
 
     try {
       _selectedRecipe = await _api.getRecipeDetail(id);
+    } on NoInternetException {
+      _detailNoInternet = true;
+      _detailError = 'No internet connection';
     } catch (e) {
       _detailError = e.toString();
     }
@@ -101,6 +126,7 @@ class RecipeProvider extends ChangeNotifier {
     _selectedCuisine = '';
     _lastQuery = '';
     _searchError = null;
+    _searchNoInternet = false;
     notifyListeners();
   }
 }

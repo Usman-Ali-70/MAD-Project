@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../constants/api_constants.dart';
 import '../models/recipe.dart';
@@ -52,6 +53,10 @@ class ApiService {
       if (response.statusCode == 402) return _demoFiltered(query, cuisine);
 
       throw Exception('HTTP ${response.statusCode}');
+    } on SocketException {
+      throw const NoInternetException();
+    } on Exception {
+      rethrow;
     } catch (_) {
       return _demoFiltered(query, cuisine);
     }
@@ -79,6 +84,10 @@ class ApiService {
       if (response.statusCode == 402) return _demoDetailById(id);
 
       throw Exception('HTTP ${response.statusCode}');
+    } on SocketException {
+      throw const NoInternetException();
+    } on Exception {
+      rethrow;
     } catch (_) {
       return _demoDetailById(id);
     }
@@ -94,6 +103,7 @@ class ApiService {
         'apiKey': ApiConstants.apiKey,
         'number': number.toString(),
         'addRecipeInformation': 'true',
+        'addRecipeNutrition': 'true',
         'fillIngredients': 'true',
       };
       if (tags != null && tags.isNotEmpty) params['tags'] = tags;
@@ -115,7 +125,11 @@ class ApiService {
 
       if (response.statusCode == 402) return _demoRecipes();
 
-      throw Exception('HTTP ${response.statusCode}');
+      return _demoRecipes();
+    } on SocketException {
+      throw const NoInternetException();
+    } on Exception {
+      rethrow;
     } catch (_) {
       return _demoRecipes();
     }
@@ -510,6 +524,12 @@ class ApiService {
       ],
     },
   ];
+}
+
+class NoInternetException implements Exception {
+  const NoInternetException();
+  @override
+  String toString() => 'No internet connection';
 }
 
 class _CacheEntry<T> {

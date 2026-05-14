@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_text_styles.dart';
 import '../providers/favorites_provider.dart';
@@ -101,8 +102,14 @@ class FavoritesScreen extends StatelessWidget {
                               ClipRRect(
                                 borderRadius: const BorderRadius.horizontal(left: Radius.circular(18)),
                                 child: image.isNotEmpty
-                                    ? Image.network(image, width: 110, height: 110, fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) => _placeholder(context))
+                                    ? CachedNetworkImage(
+                                        imageUrl: image,
+                                        width: 110,
+                                        height: 110,
+                                        fit: BoxFit.cover,
+                                        placeholder: (_, __) => _placeholder(context),
+                                        errorWidget: (_, __, ___) => _placeholder(context),
+                                      )
                                     : _placeholder(context),
                               ),
                               Expanded(

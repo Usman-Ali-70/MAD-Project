@@ -63,52 +63,60 @@ class EmptyStateWidget extends StatelessWidget {
 class ErrorStateWidget extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
+  final bool isNoInternet;
 
   const ErrorStateWidget({
     super.key,
     required this.message,
     required this.onRetry,
+    this.isNoInternet = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final icon = isNoInternet ? Icons.wifi_off_rounded : Icons.cloud_off_rounded;
+    final title = isNoInternet ? 'No Internet Connection' : 'Something went wrong';
+    final subtitle = isNoInternet
+        ? 'Please check your Wi-Fi or mobile data and try again.'
+        : message;
+
     return Center(
       child: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.error.withValues(alpha: 0.1),
-                border: Border.all(
-                    color: AppColors.error.withValues(alpha: 0.3), width: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.error.withValues(alpha: 0.1),
+                  border: Border.all(
+                      color: AppColors.error.withValues(alpha: 0.3), width: 2),
+                ),
+                child: Icon(icon, size: 44, color: AppColors.error),
               ),
-              child: const Icon(Icons.cloud_off_rounded,
-                  size: 44, color: AppColors.error),
-            ),
-            const SizedBox(height: 24),
-            Text('Something went wrong',
-                style: AppTextStyles.headlineMedium
-                    .copyWith(color: AppColors.textPrimary(context))),
-            const SizedBox(height: 8),
-            Text(message,
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.bodySmall
-                    .copyWith(color: AppColors.textHint(context), height: 1.5)),
-            const SizedBox(height: 24),
-            GradientButton(
-                label: 'Try Again',
-                icon: Icons.refresh_rounded,
-                onTap: onRetry),
-          ],
-        ),
+              const SizedBox(height: 24),
+              Text(title,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.headlineMedium
+                      .copyWith(color: AppColors.textPrimary(context))),
+              const SizedBox(height: 8),
+              Text(subtitle,
+                  textAlign: TextAlign.center,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodySmall
+                      .copyWith(color: AppColors.textHint(context), height: 1.5)),
+              const SizedBox(height: 24),
+              GradientButton(
+                  label: 'Try Again',
+                  icon: Icons.refresh_rounded,
+                  onTap: onRetry),
+            ],
+          ),
         ),
       ),
     );

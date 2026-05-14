@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = context.read<RecipeProvider>();
       if (provider.randomRecipes.isEmpty) {
-        provider.loadRandomRecipes();
+        provider.loadRandomRecipes(tag: _selectedTag);
       }
     });
   }
@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen>
       child: RefreshIndicator(
         color: AppColors.primary,
         backgroundColor: AppColors.card(context),
-        onRefresh: () => context.read<RecipeProvider>().loadRandomRecipes(),
+        onRefresh: () => context.read<RecipeProvider>().loadRandomRecipes(tag: _selectedTag),
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -198,8 +198,9 @@ class _HomeScreenState extends State<HomeScreen>
                       icon: cat['icon'] as IconData,
                       isSelected: _selectedTag == cat['tag'],
                       onTap: () {
-                        setState(() => _selectedTag = cat['tag'] as String);
-                        context.read<RecipeProvider>().loadRandomRecipes();
+                        final tag = cat['tag'] as String;
+                        setState(() => _selectedTag = tag);
+                        context.read<RecipeProvider>().loadRandomRecipes(tag: tag);
                       },
                     );
                   },
@@ -232,7 +233,7 @@ class _HomeScreenState extends State<HomeScreen>
                     const Spacer(),
                     _RefreshButton(
                       onTap: () =>
-                          context.read<RecipeProvider>().loadRandomRecipes(),
+                          context.read<RecipeProvider>().loadRandomRecipes(tag: _selectedTag),
                     ),
                   ],
                 ),
@@ -252,9 +253,9 @@ class _HomeScreenState extends State<HomeScreen>
                   return SliverFillRemaining(
                     hasScrollBody: false,
                     child: ErrorStateWidget(
-                      message:
-                          'Could not load recipes. Please check your internet connection and try again.',
-                      onRetry: () => provider.loadRandomRecipes(),
+                      message: 'Could not load recipes. Please try again.',
+                      isNoInternet: provider.homeNoInternet,
+                      onRetry: () => provider.loadRandomRecipes(tag: _selectedTag),
                     ),
                   );
                 }
@@ -273,14 +274,18 @@ class _HomeScreenState extends State<HomeScreen>
                   );
                 }
 
+                final screenWidth = MediaQuery.of(context).size.width;
+                final crossAxisCount = screenWidth >= 600 ? 3 : 2;
+                final childAspectRatio = screenWidth >= 600 ? 0.78 : 0.72;
+
                 return SliverPadding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverGrid(
                     gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      childAspectRatio: 0.72,
+                        SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      childAspectRatio: childAspectRatio,
                       crossAxisSpacing: 14,
                       mainAxisSpacing: 14,
                     ),

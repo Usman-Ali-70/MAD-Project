@@ -40,7 +40,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           if (p.isDetailLoading) return const SafeArea(child: ShimmerDetailLoading());
           if (p.detailError != null && p.selectedRecipe == null) {
             return SafeArea(child: ErrorStateWidget(
-              message: 'Failed to load recipe details.', onRetry: () => p.loadRecipeDetail(widget.recipeId)));
+              message: 'Failed to load recipe details.',
+              isNoInternet: p.detailNoInternet,
+              onRetry: () => p.loadRecipeDetail(widget.recipeId)));
           }
           final r = p.selectedRecipe;
           if (r == null) {
